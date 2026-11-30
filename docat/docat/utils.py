@@ -9,32 +9,13 @@ from collections import defaultdict
 from datetime import datetime
 from functools import cache
 from pathlib import Path
-from zipfile import ZipFile, ZipInfo
+from zipfile import ZipFile
 
 from docat.models import Project, ProjectDetail, Projects, ProjectVersion, Stats
 
 NGINX_CONFIG_PATH = Path("/etc/nginx/locations.d")
 UPLOAD_FOLDER = "doc"
 DB_PATH = "db.json"
-
-
-def is_dir(self):
-    """Return True if this archive member is a directory."""
-    if self.filename.endswith("/"):
-        return True
-    # The ZIP format specification requires to use forward slashes
-    # as the directory separator, but in practice some ZIP files
-    # created on Windows can use backward slashes.  For compatibility
-    # with the extraction code which already handles this:
-    if os.path.altsep:
-        return self.filename.endswith((os.path.sep, os.path.altsep))
-    return False
-
-
-# Patch is_dir to allow windows zip files to be
-# extracted correctly
-# see: https://github.com/python/cpython/issues/117084
-ZipInfo.is_dir = is_dir  # type: ignore[method-assign]
 
 
 def create_symlink(source, destination):
@@ -91,9 +72,6 @@ def remove_docs(project: str, version: str, upload_folder_path: Path, overwrite:
             docs.unlink()
         else:
             shutil.rmtree(docs)
-
-        # remove size info
-        (upload_folder_path / project / ".size").unlink(missing_ok=True)
 
         if overwrite:
             return
