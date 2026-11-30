@@ -92,9 +92,6 @@ def remove_docs(project: str, version: str, upload_folder_path: Path, overwrite:
         else:
             shutil.rmtree(docs)
 
-        # remove size info
-        (upload_folder_path / project / ".size").unlink(missing_ok=True)
-
         if overwrite:
             return
 
