@@ -5,6 +5,7 @@ docat utilities
 import hashlib
 import os
 import shutil
+from collections import defaultdict
 from datetime import datetime
 from functools import cache
 from pathlib import Path
@@ -218,11 +219,11 @@ def get_all_projects(upload_folder_path: Path, include_hidden: bool) -> Projects
     """
     projects: list[Project] = []
 
-    for project in sorted(upload_folder_path.iterdir()):
-        if not project.is_dir():
-            continue
+    with os.scandir(upload_folder_path) as it:
+        project_entries = sorted((e for e in it if e.is_dir()), key=lambda e: e.name)
 
-        details = get_project_details(upload_folder_path, project.name, include_hidden)
+    for entry in project_entries:
+        details = get_project_details(upload_folder_path, entry.name, include_hidden)
 
         if details is None:
             continue
@@ -230,11 +231,10 @@ def get_all_projects(upload_folder_path: Path, include_hidden: bool) -> Projects
         if len(details.versions) < 1:
             continue
 
-        project_name = str(project.relative_to(upload_folder_path))
-        project_has_logo = (upload_folder_path / project / "logo").exists()
+        project_has_logo = os.path.exists(os.path.join(entry.path, "logo"))
         projects.append(
             Project(
-                name=project_name,
+                name=entry.name,
                 logo=project_has_logo,
                 versions=details.versions,
             )
@@ -243,11 +243,11 @@ def get_all_projects(upload_folder_path: Path, include_hidden: bool) -> Projects
     return Projects(projects=projects)
 
 
-def get_version_timestamp(version_folder: Path) -> datetime:
+def get_version_timestamp(version_folder_entry: os.DirEntry[str]) -> datetime:
     """
     Returns the timestamp of a version
     """
-    return datetime.fromtimestamp(version_folder.stat().st_ctime)
+    return datetime.fromtimestamp(version_folder_entry.stat().st_ctime)
 
 
 def get_project_details(upload_folder_path: Path, project_name: str, include_hidden: bool) -> ProjectDetail | None:
@@ -259,28 +259,35 @@ def get_project_details(upload_folder_path: Path, project_name: str, include_hid
     if not docs_folder.exists():
         return None
 
-    tags = [x for x in docs_folder.iterdir() if x.is_dir() and x.is_symlink()]
+    versions: list[ProjectVersion] = []
+    tag_map: dict[str, list[str]] = defaultdict(list)
+    docs_real = os.path.realpath(docs_folder)
 
-    def should_include(name: str) -> bool:
-        if include_hidden:
-            return True
+    with os.scandir(docs_folder) as it:
+        entries = list(it)
 
-        return not (docs_folder / name / ".hidden").exists()
+    for entry in entries:
+        if entry.is_symlink() and entry.is_dir():
+            target = os.path.realpath(entry.path)
+            if os.path.dirname(target) == docs_real:
+                tag_map[os.path.basename(os.readlink(entry.path))].append(entry.name)
 
-    return ProjectDetail(
-        name=project_name,
-        versions=sorted(
-            [
-                ProjectVersion(
-                    name=str(x.relative_to(docs_folder)),
-                    tags=[str(t.relative_to(docs_folder)) for t in tags if t.resolve() == x],
-                    timestamp=get_version_timestamp(x),
-                    hidden=(docs_folder / x.name / ".hidden").exists(),
-                )
-                for x in docs_folder.iterdir()
-                if x.is_dir() and not x.is_symlink() and should_include(x.name)
-            ],
-            key=lambda k: k.name,
-            reverse=True,
-        ),
-    )
+    for entry in entries:
+        if entry.is_symlink() or not entry.is_dir():
+            continue
+
+        hidden = os.path.exists(os.path.join(entry.path, ".hidden"))
+        if hidden and not include_hidden:
+            continue
+
+        versions.append(
+            ProjectVersion(
+                name=entry.name,
+                tags=tag_map.get(entry.name, []),
+                timestamp=get_version_timestamp(entry),
+                hidden=hidden,
+            )
+        )
+
+    versions.sort(key=lambda v: v.name, reverse=True)
+    return ProjectDetail(name=project_name, versions=versions)
