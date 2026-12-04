@@ -17,7 +17,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 
 import magic
-from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, File, Header, Request, Response, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, File, Header, HTTPException, Request, Response, UploadFile, status
 from fastapi.staticfiles import StaticFiles
 from starlette.responses import JSONResponse
 from tinydb import Query, TinyDB
@@ -69,7 +69,20 @@ app = FastAPI(
     redoc_url="/api/redoc",
     lifespan=lifespan,
 )
-router = APIRouter()
+
+
+def reject_dot_path_names(request: Request):
+    """
+    Project, version and tag names become directory names in the upload
+    folder, so "." or ".." would point at the project or upload folder
+    itself.
+    """
+    for name in request.path_params.values():
+        if name in (".", ".."):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=f'"{name}" is not a valid name')
+
+
+router = APIRouter(dependencies=[Depends(reject_dot_path_names)])
 
 
 # In the future this would make sense to share between workers
