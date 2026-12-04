@@ -6,17 +6,17 @@
   "dependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@mui/icons-material": "^9.4.0",
-    "@mui/material": "^9.4.0",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
     "fuse.js": "^7.5.0",
-    "react": "^19.3.0",
-    "react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-markdown": "^10.1.0",
-    "react-router": "^8.3.1",
-    "react-router-dom": "^7.18.3",
-    "semver": "^7.8.5",
+    "react-router": "^8.5.3",
+    "react-router-dom": "^7.18.7",
+    "semver": "^7.8.6",
     "typescript": "^6.0.3",
-    "vite": "^8.2.2"
+    "vite": "^8.4.1"
   },
   "scripts": {
     "start": "VITE_DOCAT_VERSION=$(git describe --tags --always) vite",
@@ -38,19 +38,19 @@
     ]
   },
   "devDependencies": {
-    "@eslint-react/eslint-plugin": "^5.19.0",
+    "@eslint-react/eslint-plugin": "^5.30.8",
     "@eslint/js": "^10.0.1",
-    "@types/node": "^25.9.3",
-    "@types/react": "^19.3.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/semver": "^7.8.0",
-    "@vitejs/plugin-react": "^6.1.1",
-    "eslint": "^10.10.0",
-    "eslint-config-prettier": "^10.1.8",
-    "globals": "^17.12.0",
-    "jsdom": "^20.0.1",
-    "prettier": "^3.9.6",
-    "typescript-eslint": "^8.70.0",
-    "vitest": "^5.0.0"
+    "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "globals": "^17.15.0",
+    "jsdom": "^31.0.1",
+    "prettier": "^3.10.2",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   }
 }
