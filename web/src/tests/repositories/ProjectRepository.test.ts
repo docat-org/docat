@@ -390,6 +390,26 @@ describe('filterHiddenVersions', () => {
 })
 
 describe('getLatestVersion', () => {
+  test('should skip hidden versions', () => {
+    const versions: ProjectDetails[] = [
+      {
+        name: '1.1.0',
+        hidden: false,
+        tags: [],
+        timestamp: new Date()
+      },
+      {
+        name: '2.0.0-beta',
+        hidden: true,
+        tags: [],
+        timestamp: new Date()
+      }
+    ]
+
+    const latestVersion = ProjectRepository.getLatestVersion(versions)
+    expect(latestVersion).toStrictEqual(versions[0])
+  })
+
   test('should return latest version by name', () => {
     const versions: ProjectDetails[] = [
       {

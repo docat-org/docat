@@ -46,7 +46,11 @@ async function getVersions(projectName: string): Promise<ProjectDetails[]> {
  * Order of precedence: latest, latest tag, latest version
  * @param versions all versions of a project
  */
-function getLatestVersion(versions: ProjectDetails[]): ProjectDetails {
+function getLatestVersion(allVersions: ProjectDetails[]): ProjectDetails {
+  // A hidden version is never the latest one, unless every version is hidden
+  const visibleVersions = allVersions.filter((v) => !v.hidden)
+  const versions = visibleVersions.length > 0 ? visibleVersions : allVersions
+
   const latest = versions.find((v) => v.name.includes('latest'))
   if (latest != null) {
     return latest
