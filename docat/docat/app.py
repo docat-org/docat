@@ -299,7 +299,14 @@ def upload(
 
 
 @router.put("/api/{project}/{version}/tags/{new_tag}", response_model=ApiResponse, status_code=status.HTTP_201_CREATED)
-def tag(project: str, version: str, new_tag: str, response: Response):
+def tag(
+    project: str,
+    version: str,
+    new_tag: str,
+    response: Response,
+    docat_api_key: str | None = Header(None),
+    db: TinyDB = Depends(get_db),
+):
     destination = DOCAT_UPLOAD_FOLDER / project / new_tag
     source = DOCAT_UPLOAD_FOLDER / project / version
 
@@ -310,6 +317,13 @@ def tag(project: str, version: str, new_tag: str, response: Response):
     if not source.exists():
         response.status_code = status.HTTP_404_NOT_FOUND
         return ApiResponse(message=f"Version {version} not found")
+
+    # moving an existing tag of a claimed project changes what it serves, so require its token
+    if destination.is_symlink() and db.table("claims").search(Query().name == project):
+        token_status = check_token_for_project(db, docat_api_key, project)
+        if not token_status.valid:
+            response.status_code = status.HTTP_401_UNAUTHORIZED
+            return ApiResponse(message=token_status.reason)
 
     if not create_symlink(version, destination):
         response.status_code = status.HTTP_409_CONFLICT
