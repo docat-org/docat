@@ -67,7 +67,8 @@ export default function Docs(): JSX.Element {
   }
 
   const getShareUrl = (options: { useLatest: boolean, hideUi: boolean }): string => {
-    return buildBrowserUrl(project, options.useLatest ? 'latest' : displayVersion?.name ?? 'latest', pageRef.current, hashRef.current, options.hideUi)
+    // the share link is copied out of docat, so it needs the scheme and host as well
+    return window.location.origin + buildBrowserUrl(project, options.useLatest ? 'latest' : displayVersion?.name ?? 'latest', pageRef.current, hashRef.current, options.hideUi)
   }
 
   const updateUrl = (newProject: string, newVersion: string, hideUi: boolean): void => {
